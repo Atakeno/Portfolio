@@ -29,22 +29,19 @@ nav a{flex:none;color:#0f0f0f;font-weight:600;font-size:16px;text-decoration:non
 nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 nav :focus-visible{outline-color:#0f0f0f;outline-offset:-3px}
 nav .ir{margin-right:auto;height:56px;display:grid;place-items:center}nav svg{width:27px;height:33px;display:block}
-.scene{position:relative;height:max(400px,min(100svh - 56px,820px,60vw))}
-h1{font-size:min(14.9vw,205px);line-height:1;padding-top:14px;white-space:nowrap;margin-left:-.02em}
-h1 .n{margin-left:.19em}
-.scene img{position:absolute;bottom:34px;width:auto;height:min(87%,54vw);left:55.8%;transform:translateX(-50%)}
-.role{position:absolute;left:0;bottom:64px;font-weight:600;font-size:clamp(18px,1.7vw,22px);line-height:1.35;max-width:17em}
+.scene{--f:clamp(140px,min(21.5vw,34svh),290px);position:relative;height:calc(var(--f)*2 + 74px)}
+h1{font-size:var(--f);line-height:1;padding-top:8px;margin-left:-.02em}
+h1 span{display:block}
+.scene img{position:absolute;bottom:34px;width:auto;height:min(420px,var(--f)*1.62);left:calc(var(--f)*2.42)}
+.role{position:absolute;right:0;bottom:62px;font-weight:600;font-size:clamp(18px,1.7vw,22px);line-height:1.35;max-width:min(15.5em,100% - var(--f)*3.35)}
 .sol{position:absolute;inset:auto 0 0;height:36px;background:var(--bg)}
 
-/* un seul fond pour toute la page ; chaque section y ajoute une lueur prise dans ses images, éteinte avant ses bords */
-section{--g:0 0 0;position:relative}
-main section:not(.fin)::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 50% at var(--x,50%) 50%,rgb(var(--g)/var(--o,.3)),rgb(var(--g)/calc(var(--o,.3)*.55)) 40%,rgb(var(--g)/calc(var(--o,.3)*.16)) 72%,transparent)}
-main{position:relative;z-index:0}
-#modelisation{--g:176 104 38;--x:35%}
-#ecriture{--g:120 150 34;--x:70%;--o:.24}
-#affiches{--g:46 92 140;--x:65%}
-#logos{--g:138 109 176;--x:60%}
-#photo{--g:190 24 24;--x:35%}
+/* un seul fond uni ; chaque section a sa couleur, prise dans ses images : trait, titre, cadre au survol */
+#modelisation{--c:#f2a33c}#ecriture{--c:#f1ec7a}#affiches{--c:#69c3f0}#logos{--c:#b196dc}#photo{--c:#ff5140}
+main section:not(.fin,.apropos)>.in::before{content:"";display:block;height:4px;background:var(--c,var(--lime));margin-bottom:clamp(24px,3vw,40px);transform:scaleX(var(--t,1));transform-origin:0}
+h2{color:var(--c,var(--lime))}.fin h2{color:inherit}
+main section:not(.fin,.apropos){padding-block:0 clamp(72px,9vw,128px)}
+.v:hover,.v:focus-visible{outline:4px solid var(--c,var(--lime));outline-offset:0}
 
 /* à propos */
 .apropos .in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
@@ -55,7 +52,6 @@ main{position:relative;z-index:0}
 /* images */
 .v{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:zoom-in}
 .v img{display:block;width:100%;height:auto}
-.v:hover img{filter:brightness(1.1)}
 figure{margin:0}
 figcaption{margin-top:12px}
 figcaption b{display:block;font-size:18px}
@@ -74,7 +70,6 @@ figcaption span{display:block;color:var(--soft);font-size:15px;line-height:1.5}
 
 /* écriture */
 .ecrit .in{position:relative}
-.lucioles{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pages{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:start}
 .pages h3+p{margin-top:16px}
 .script{background:var(--ink);color:#161616;font:15px/1.6 "Space Mono",monospace;padding:clamp(22px,3.4vw,44px);margin:0}
@@ -94,8 +89,8 @@ figcaption span{display:block;color:var(--soft);font-size:15px;line-height:1.5}
 .boite{grid-template:minmax(0,1fr)/minmax(0,1fr)}.boite.v img,.boite svg{width:100%;height:100%;object-fit:contain}
 
 /* photo */
-.photo .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
-.photo h2{margin-bottom:18px}.photo .v img{aspect-ratio:5/4;object-fit:cover;object-position:50% 0;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 10%,#000 70%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 10%,#000 70%,transparent);mask-composite:intersect}
+.photo .duo2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.photo h2{margin-bottom:18px}.photo .v img{aspect-ratio:5/4;object-fit:cover;object-position:50% 0}
 
 .fin{background:var(--lime);color:#0f0f0f}
 .fin .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px 48px;align-items:end}
@@ -119,19 +114,13 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
  .detail{grid-template-columns:repeat(2,minmax(0,1fr))}.detail figure:first-child{grid-column:1/-1}.detail figure:first-child img{height:auto}
 }
 @media(max-width:700px){
- .apropos .in,.tete,.pages,.affiches,.photo .in,.fin .in{grid-template-columns:minmax(0,1fr)}
+ .apropos .in,.tete,.pages,.affiches,.photo .duo2,.fin .in{grid-template-columns:minmax(0,1fr)}
  .apropos img{width:150px}
- .scene{height:clamp(560px,82svh,700px)}.lucioles{opacity:.35}
- h1{font-size:clamp(88px,29vw,190px);white-space:normal}h1 span{display:block}
- .role{position:static;margin-top:14px;font-size:17px;max-width:46%}
- h1 .n{margin-left:0}.scene img{height:63%;left:auto;right:-6%;transform:none}
- .photo .in{width:100%}.photo .txt{padding:0 max(5vw,16px) 56px}
+ .scene{height:auto;padding-bottom:34px;min-height:min(82svh,660px)}
+ h1{font-size:clamp(88px,29vw,190px)}
+ .role{position:static;margin-top:16px;font-size:17px;max-width:46%}
+ .scene img{height:min(60%,390px);left:auto;right:0}
  .logos{gap:32px 12px}.boite{padding:14px;height:200px}
-}
-@media(prefers-reduced-motion:no-preference){
- .lucioles g{animation:lueur 5s ease-in-out infinite alternate}
- .lucioles g:nth-of-type(2){animation-duration:7s;animation-delay:-3s}
- @keyframes lueur{from{opacity:.35}to{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -146,7 +135,7 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
     <div class="scene">
       <h1><span>Ibrahim</span> <span class="n">Rahal</span></h1>
       <p class="role">Étudiant en animation 3D à la HEAJ, à Namur, après quatre ans d'infographie.</p>
-      <img class="a" src="img/perso-a.webp" width="555" height="1269" alt="Personnage 3D en marche neutre">
+      <img class="a" src="img/perso-a.webp" width="365" height="840" alt="Personnage 3D en marche neutre">
     </div>
   </div>
   <div class="sol"></div>
@@ -161,7 +150,7 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
   </div>
 </div></section>
 
-<section id="animation" style="padding-top:0"><div class="in">
+<section id="animation"><div class="in">
   <div class="tete"><h2>Animation 3D</h2>
     <p>Mes exercices de cette année&nbsp;: faire marcher un personnage et le faire s'asseoir, d'abord de façon neutre, puis avec une attitude.<small>Autodesk Maya, rig Bony (HEAJ), B2, septembre à novembre 2026</small></p></div>
   <div class="duos"><div class="duo"><h3>Marcher</h3>
@@ -185,11 +174,6 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
 </div></section>
 
 <section class="ecrit" id="ecriture">
-  <svg class="lucioles" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><radialGradient id="h"><stop offset="0" stop-color="#f6ffd8"/><stop offset=".12" stop-color="#e3f7a0" stop-opacity=".7"/><stop offset="1" stop-color="#c6f432" stop-opacity="0"/></radialGradient></defs>
-    <g fill="url(#h)"><circle cx="470" cy="70" r="40"/><circle cx="1165" cy="60" r="62"/><circle cx="20" cy="690" r="54"/><circle cx="800" cy="740" r="40"/></g>
-    <g fill="url(#h)"><circle cx="560" cy="130" r="22"/><circle cx="1180" cy="600" r="40"/><circle cx="585" cy="745" r="26"/><circle cx="1010" cy="700" r="26"/></g>
-  </svg>
   <div class="in">
   <div class="tete"><h2>Écriture</h2>
     <p>Mes scénarios de courts métrages d'animation, autour d'un même personnage&nbsp;: Petite Veille.<small>Cours de scénario, HEAJ, octobre 2026</small></p></div>
@@ -246,12 +230,12 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
   </div>
 </div></section>
 
-<section class="photo" id="photo"><div class="in">
+<section class="photo" id="photo"><div class="in"><div class="duo2">
   <button class="v"><img loading="lazy" src="img/autoportrait.webp" width="1400" height="1400" alt="Autoportrait en photomontage&nbsp;: un profil dédoublé dans un faisceau de lumière rouge"></button>
   <div class="txt"><h2>Photo</h2>
     <p>Un autoportrait retravaillé dans Photoshop&nbsp;: mon visage se dédouble, traversé par un faisceau de lumière rouge, avec mon nom intégré à l'image.</p>
     <span class="outil">Photoshop, retouche et composition. Projet perso, 2025.</span></div>
-</div></section>
+</div></div></section>
 
 <section class="fin" id="contact"><div class="in">
   <h2>Cap sur<br>le Québec</h2>
@@ -266,6 +250,25 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
 
 <dialog id="vue" aria-label="Image agrandie"><img alt=""><div><p></p><button id="avant" aria-label="Image précédente">←</button><button id="apres" aria-label="Image suivante">→</button><button id="fermer">Fermer</button></div></dialog>
 
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script>
+/* mouvements : rien n'est caché si GSAP ne charge pas ou si le visiteur préfère moins d'animations */
+if(window.gsap&&window.ScrollTrigger&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.timeline({defaults:{ease:'power4.out'}})
+    .from('h1 span',{clipPath:'inset(0 0 100% 0)',yPercent:22,duration:.9,stagger:.12})
+    .from('.scene img',{x:-140,autoAlpha:0,duration:1},.35)
+    .from('.role',{y:24,autoAlpha:0,duration:.6},.8);
+  gsap.utils.toArray('main section:not(.fin,.apropos)').forEach(e=>{
+    const q=e.querySelector('.in'),o={scrollTrigger:{trigger:e,start:'top 82%',once:true},ease:'power3.out'};
+    gsap.fromTo(q,{'--t':0},{'--t':1,duration:1.1,...o});
+    gsap.from(e.querySelector('h2'),{clipPath:'inset(0 100% 0 0)',duration:.9,...o});
+  });
+  gsap.utils.toArray('main .v img').forEach(i=>gsap.from(i,{clipPath:'inset(100% 0 0 0)',duration:.9,ease:'power3.out',scrollTrigger:{trigger:i.parentNode,start:'top 92%',once:true}}));
+  addEventListener('load',()=>ScrollTrigger.refresh());
+}
+</script>
 <script>
 {
   const d=document.getElementById('vue'),img=d.querySelector('img'),leg=d.querySelector('p');
