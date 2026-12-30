@@ -32,8 +32,8 @@ nav .ir{margin-right:auto;height:56px;display:grid;place-items:center}nav svg{wi
 .scene{--f:clamp(140px,min(21.5vw,34svh),290px);position:relative;height:calc(var(--f)*2 + 74px)}
 h1{font-size:var(--f);line-height:1;padding-top:8px;margin-left:-.02em}
 h1 span{display:block}
-.scene img{position:absolute;bottom:34px;width:auto;height:min(420px,var(--f)*1.62);left:calc(var(--f)*2.42)}
-.role{position:absolute;right:0;bottom:62px;font-weight:600;font-size:clamp(18px,1.7vw,22px);line-height:1.35;max-width:min(15.5em,100% - var(--f)*3.35)}
+.scene img{position:absolute;bottom:34px;width:auto;height:calc(var(--f)*1.86);left:calc(var(--f)*2.56)}
+.role{position:absolute;right:0;bottom:62px;font-weight:600;font-size:clamp(18px,1.7vw,22px);line-height:1.35;max-width:min(15.5em,100% - var(--f)*3.55)}
 .sol{position:absolute;inset:auto 0 0;height:36px;background:var(--bg)}
 
 /* un seul fond uni ; chaque section a sa couleur, prise dans ses images : trait, titre, cadre au survol */
@@ -109,6 +109,7 @@ dialog p{flex:1;font-size:15px;line-height:1.35}
 dialog button{flex:none;min-width:48px;height:48px;padding:0 14px;background:#262626;color:var(--ink);border:0;font:600 16px Inter,sans-serif;cursor:pointer}
 dialog button:hover{background:var(--lime);color:#0f0f0f}
 
+@media(max-width:980px){.role{font-size:16px}}
 @media(max-width:900px){
  .duos{grid-template-columns:minmax(0,1fr)}
  .detail{grid-template-columns:repeat(2,minmax(0,1fr))}.detail figure:first-child{grid-column:1/-1}.detail figure:first-child img{height:auto}
@@ -119,7 +120,7 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
  .scene{height:auto;padding-bottom:34px;min-height:min(82svh,660px)}
  h1{font-size:clamp(88px,29vw,190px)}
  .role{position:static;margin-top:16px;font-size:17px;max-width:46%}
- .scene img{height:min(60%,390px);left:auto;right:0}
+ .scene img{height:min(64%,420px);left:auto;right:0}
  .logos{gap:32px 12px}.boite{padding:14px;height:200px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -135,7 +136,7 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
     <div class="scene">
       <h1><span>Ibrahim</span> <span class="n">Rahal</span></h1>
       <p class="role">Étudiant en animation 3D à la HEAJ, à Namur, après quatre ans d'infographie.</p>
-      <img class="a" src="img/perso-a.webp" width="365" height="840" alt="Personnage 3D en marche neutre">
+      <img class="a" src="img/perso-marche.webp" width="612" height="1400" alt="Personnage 3D en marche neutre">
     </div>
   </div>
   <div class="sol"></div>
