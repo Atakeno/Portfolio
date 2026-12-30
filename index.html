@@ -29,13 +29,22 @@ nav a{flex:none;color:#0f0f0f;font-weight:600;font-size:16px;text-decoration:non
 nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 nav :focus-visible{outline-color:#0f0f0f;outline-offset:-3px}
 nav .ir{margin-right:auto;height:56px;display:grid;place-items:center}nav svg{width:27px;height:33px;display:block}
-.scene{position:relative;--p:min(37vw,480px,100svh - 156px - min(17vw,235px));height:max(420px,min(100svh - 56px,820px,64vw))}
-h1{font-size:min(15.7vw,216px);line-height:1;padding-top:14px;white-space:nowrap;margin-left:-.02em}
-.scene img{position:absolute;bottom:34px;width:auto}
-.scene .a{right:33%;height:calc(var(--p)*.84)}
-.scene .b{right:4%;height:var(--p)}
+.scene{position:relative;height:max(400px,min(100svh - 56px,820px,60vw))}
+h1{font-size:min(14.9vw,205px);line-height:1;padding-top:14px;white-space:nowrap;margin-left:-.02em}
+h1 .n{margin-left:.19em}
+.scene img{position:absolute;bottom:34px;width:auto;height:min(87%,54vw);left:55.8%;transform:translateX(-50%)}
 .role{position:absolute;left:0;bottom:64px;font-weight:600;font-size:clamp(18px,1.7vw,22px);line-height:1.35;max-width:17em}
 .sol{position:absolute;inset:auto 0 0;height:36px;background:var(--bg)}
+
+/* un seul fond pour toute la page ; chaque section y ajoute une lueur prise dans ses images, éteinte avant ses bords */
+section{--g:0 0 0;position:relative}
+main section:not(.fin)::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 75% 50% at var(--x,50%) 50%,rgb(var(--g)/var(--o,.3)),rgb(var(--g)/calc(var(--o,.3)*.55)) 40%,rgb(var(--g)/calc(var(--o,.3)*.16)) 72%,transparent)}
+main{position:relative;z-index:0}
+#modelisation{--g:176 104 38;--x:35%}
+#ecriture{--g:120 150 34;--x:70%;--o:.24}
+#affiches{--g:46 92 140;--x:65%}
+#logos{--g:138 109 176;--x:60%}
+#photo{--g:190 24 24;--x:35%}
 
 /* à propos */
 .apropos .in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
@@ -60,14 +69,12 @@ figcaption span{display:block;color:var(--soft);font-size:15px;line-height:1.5}
 .duo img{aspect-ratio:3/4;object-fit:cover}
 .duo figcaption{padding-right:14px}
 
-.modele{background:#1c1c1c}
 .detail{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:28px}
 .detail img{height:clamp(150px,18.5vw,270px);object-fit:cover}.detail figure:last-child img{object-fit:contain;background:#404040}
 
 /* écriture */
-.ecrit{position:relative;background:#050606;overflow:hidden}
 .ecrit .in{position:relative}
-.lucioles{position:absolute;inset:0;width:100%;height:100%}
+.lucioles{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pages{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:start}
 .pages h3+p{margin-top:16px}
 .script{background:var(--ink);color:#161616;font:15px/1.6 "Space Mono",monospace;padding:clamp(22px,3.4vw,44px);margin:0}
@@ -87,9 +94,8 @@ figcaption span{display:block;color:var(--soft);font-size:15px;line-height:1.5}
 .boite{grid-template:minmax(0,1fr)/minmax(0,1fr)}.boite.v img,.boite svg{width:100%;height:100%;object-fit:contain}
 
 /* photo */
-.photo{background:#0a0000;padding-block:0}
 .photo .in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
-.photo h2{margin-bottom:18px}.photo .v img{aspect-ratio:5/4;object-fit:cover;object-position:50% 0}
+.photo h2{margin-bottom:18px}.photo .v img{aspect-ratio:5/4;object-fit:cover;object-position:50% 0;-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 10%,#000 70%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 10%,#000 70%,transparent);mask-composite:intersect}
 
 .fin{background:var(--lime);color:#0f0f0f}
 .fin .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px 48px;align-items:end}
@@ -117,9 +123,8 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
  .apropos img{width:150px}
  .scene{height:clamp(560px,82svh,700px)}.lucioles{opacity:.35}
  h1{font-size:clamp(88px,29vw,190px);white-space:normal}h1 span{display:block}
- .role{position:static;margin-top:14px;font-size:17px}
- .scene .b{height:49%;right:0}
- .scene .a{height:41%;right:auto;left:2%}
+ .role{position:static;margin-top:14px;font-size:17px;max-width:46%}
+ h1 .n{margin-left:0}.scene img{height:63%;left:auto;right:-6%;transform:none}
  .photo .in{width:100%}.photo .txt{padding:0 max(5vw,16px) 56px}
  .logos{gap:32px 12px}.boite{padding:14px;height:200px}
 }
@@ -139,10 +144,9 @@ dialog button:hover{background:var(--lime);color:#0f0f0f}
 <header class="hero" id="haut">
   <div class="in">
     <div class="scene">
-      <h1><span>Ibrahim</span> <span>Rahal</span></h1>
+      <h1><span>Ibrahim</span> <span class="n">Rahal</span></h1>
       <p class="role">Étudiant en animation 3D à la HEAJ, à Namur, après quatre ans d'infographie.</p>
       <img class="a" src="img/perso-a.webp" width="555" height="1269" alt="Personnage 3D en marche neutre">
-      <img class="b" src="img/perso-b.webp" width="840" height="1535" alt="Personnage 3D qui marche penché en avant">
     </div>
   </div>
   <div class="sol"></div>
