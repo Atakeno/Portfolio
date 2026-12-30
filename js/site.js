@@ -13,10 +13,10 @@ const curseur = el => {
   let depart = null;
   const poser = p => {
     p = Math.min(100, Math.max(0, p));
-    el.classList.remove('attend', 'entre');
+    el.classList.remove('entre');
     el.style.setProperty('--p', p + '%');
     r.value = p;
-    r.setAttribute('aria-valuetext', Math.round(p) + ' % de modélisation');
+    r.setAttribute('aria-valuetext', Math.round(p) + ' %');
   };
   const suivre = e => {
     const b = el.getBoundingClientRect();
@@ -46,19 +46,25 @@ const curseur = el => {
 };
 document.querySelectorAll('.ba').forEach(curseur);
 
-/* Première apparition : la grande image passe du gris au rendu, puis le curseur s'arrête au milieu. */
-{
-  const g = document.querySelector('.ba.ouvre');
-  if (g && window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const jouer = () => g.classList.replace('attend', 'entre');
-    g.classList.add('attend');
-    new IntersectionObserver((vus, o) => {
-      if (!vus.some(x => x.isIntersecting)) return;
-      o.disconnect();
-      Promise.all([...g.querySelectorAll('img')].map(i => i.decode())).then(jouer, jouer);
-    }, { threshold: .5 }).observe(g);
-  }
-}
+/* Première apparition : le curseur part du bord et s'arrête au milieu, une fois les images chargées.
+   Une image entièrement coupée n'est jamais chargée par loading="lazy" : on la demande donc en approchant. */
+const quand = (el, options, faire) => {
+  if (!window.IntersectionObserver) return faire();
+  new IntersectionObserver((vus, o) => {
+    if (vus.some(x => x.isIntersecting)) { o.disconnect(); faire(); }
+  }, options).observe(el);
+};
+document.querySelectorAll('.ba.ouvre').forEach(g => {
+  const images = [...g.querySelectorAll('img')];
+  const charger = () => images.forEach(i => { i.loading = 'eager'; });
+  const jouer = () => { if (!g.style.getPropertyValue('--p')) g.classList.add('entre'); };
+  quand(g, { rootMargin: '1500px 0px' }, charger);
+  quand(g, { threshold: .5 }, () => {
+    charger();
+    Promise.all(images.map(i => i.decode())).then(jouer, jouer);
+    setTimeout(jouer, 4000);
+  });
+});
 
 /* Images agrandies au clic : tout bouton « v » qui contient une image, et le bouton « Agrandir » des avant / après. */
 {
@@ -73,11 +79,11 @@ document.querySelectorAll('.ba').forEach(curseur);
       img.hidden = !!ba;
       if (ba) {
         const c = ba.cloneNode(true);
-        c.classList.remove('attend', 'entre');
+        c.classList.remove('ouvre', 'entre');
         c.querySelectorAll('img').forEach(x => { x.loading = 'eager'; x.sizes = '100vw'; });
         curseur(c);
         img.after(c);
-        leg.textContent = fig.querySelector('figcaption b').textContent + ' : à gauche la modélisation, à droite le rendu.';
+        leg.textContent = c.querySelector('input').getAttribute('aria-label') + '.';
         return;
       }
       const s = v[n].querySelector('img');
