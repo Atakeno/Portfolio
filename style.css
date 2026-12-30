@@ -126,7 +126,7 @@ figcaption span,.outil{display:block;color:var(--soft);font-size:15px;line-heigh
 
 main>section>.in>h2{margin-bottom:clamp(24px,3vw,40px)}
 .affiches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3.4vw,44px)}
-.affiche .v img{aspect-ratio:1223/1700;object-fit:cover}
+.affiche .v img{aspect-ratio:1/1.414;object-fit:cover}
 .affiche h3{margin:24px 0 14px}
 .affiche p+p{margin-top:14px}
 .logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px}
