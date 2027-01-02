@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Modifier les textes du site</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
+<!-- Page de travail, reliée à aucune autre : elle affiche le site et rend ses textes modifiables.
+     Rien n'est envoyé ni publié d'ici. Les changements restent dans ce navigateur jusqu'à ce qu'on les copie. -->
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:#0f0f0f;color:#ece7dc;color-scheme:dark;font:16px/1.4 Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 20px}
+header p{flex:1 1 300px;margin:0;font-weight:600}
+header p.fait{color:#c6f432}
+button{min-height:44px;padding:0 16px;border:0;background:#2b2b2b;color:inherit;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+button:hover{background:#3a3a3a}
+button:focus-visible{outline:3px solid #ece7dc;outline-offset:2px}
+#copier,#fermer{background:#c6f432;color:#0f0f0f}
+#copier:hover,#fermer:hover{background:#d8ff52}
+[hidden]{display:none!important}
+iframe{width:100%;height:100%;border:0}
+dialog{width:min(720px,100% - 32px);max-height:min(760px,100dvh - 32px);padding:24px;border:0;background:#1b1b1b;color:inherit}
+dialog::backdrop{background:rgb(0 0 0/.7)}
+h2{margin:0 0 8px;font:400 40px/1.05 Anton,Impact,sans-serif;text-transform:uppercase}
+ul{margin:0 0 20px;padding:0;list-style:none}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:16px 0;border-bottom:1px solid #3a3a3a}
+li *{overflow-wrap:anywhere;white-space:pre-line}
+li small{grid-column:1/-1;color:#b5b0a6;font-size:15px}
+del{display:block;color:#b5b0a6}
+ins{display:block;margin-top:4px;text-decoration:none;font-weight:600}
+#fermer{position:sticky;bottom:0}
+@media(max-width:480px){header{padding:10px 16px;gap:10px 8px}header button{padding:0 12px;font-size:15px}}
+textarea{width:100%;height:220px;margin:0 0 20px;padding:12px;background:#0f0f0f;color:inherit;border:1px solid #3a3a3a;font:15px/1.5 Inter,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+  <p id="aide" role="status">Le site se charge…</p>
+  <button id="voir" hidden></button>
+  <button id="copier" hidden>Copier mes changements</button>
+</header>
+<iframe id="cadre" title="Ton site, avec ses textes modifiables"></iframe>
+<dialog id="liste" aria-labelledby="titre"><h2 id="titre"></h2><ul id="lignes"></ul><textarea id="brut" readonly hidden aria-label="Tes changements, à copier"></textarea><button id="fermer">Fermer</button></dialog>
+<script>
+const PAGES = { 'index.html': 'Accueil', 'animation.html': 'Animation 3D', 'modelisation.html': 'Modélisation 3D', 'graphisme.html': 'Graphisme', 'ecriture.html': 'Écriture' };
+const CLE = 'modifs-textes', $ = id => document.getElementById(id), cadre = $('cadre');
+let modifs = [], unites = [], page = '', copie = false;
+try { modifs = JSON.parse(localStorage.getItem(CLE)) || []; } catch {}
+
+/* Toujours la dernière version en ligne, jamais celle que le navigateur a gardée. */
+const ouvrir = p => { cadre.src = p + '?a=' + Date.now(); };
+
+/* Le texte d'un bloc sans ses balises : <br> devient un retour à la ligne, les espaces insécables des espaces simples. */
+const net = t => t.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();
+const texte = el => {
+  let t = '';
+  const lire = n => n.childNodes.forEach(c => {
+    if (c.nodeType === 3) t += c.data.replace(/\s+/g, ' ');
+    else if (c.nodeName === 'BR') t += '\n';
+    else lire(c);
+  });
+  lire(el);
+  return net(t);
+};
+
+/* Du texte seul : Entrée va à la ligne, un collage perd sa mise en forme, pas de gras ni d'italique. */
+const editable = el => {
+  const faire = (c, v) => el.ownerDocument.execCommand(c, false, v);
+  el.contentEditable = 'true';
+  el.dataset.texte = '';
+  el.addEventListener('drop', e => e.preventDefault());
+  /* Entrée arrive par keydown au clavier, par beforeinput sur certains téléphones. */
+  const ligne = () => faire('insertLineBreak') || faire('insertHTML', '<br>');
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ligne(); } });
+  el.addEventListener('beforeinput', e => {
+    if (e.inputType.startsWith('format')) e.preventDefault();
+    if (e.inputType === 'insertParagraph') { e.preventDefault(); ligne(); }
+  });
+  el.addEventListener('paste', e => {
+    e.preventDefault();
+    e.clipboardData.getData('text/plain').trim().split(/\s*\n\s*/).forEach((l, i) => { if (i) ligne(); faire('insertText', l); });
+  });
+};
+
+/* Une unité = un texte du site. Les légendes des images agrandies viennent d'un attribut (alt, ou aria-label suivi d'un point). */
+const valeur = u => u.attr ? net(u.el.getAttribute(u.attr)) + (u.attr === 'alt' ? '' : '.') : texte(u.el);
+const ecrire = (u, m) => {
+  if (u.attr) u.el.setAttribute(u.attr, m ? (u.attr === 'alt' ? m.apres : m.apres.replace(/\.$/, '')) : u.origine);
+  else { u.el.innerHTML = m ? m.html : u.origine; marquer(u); }
+};
+const marquer = u => {
+  const t = texte(u.el);
+  u.el.toggleAttribute('data-change', t !== u.avant);
+  u.el.toggleAttribute('data-vide', !t);
+};
+const noter = (u, apres) => {
+  let m = modifs.find(m => m.page === page && m.i === u.i);
+  if (apres === u.avant) modifs = modifs.filter(x => x !== m);
+  else {
+    if (!m) modifs.push(m = { page, i: u.i, legende: !!u.attr, avant: u.avant, rang: u.rang, total: u.total });
+    m.apres = apres;
+    if (!u.attr) m.html = u.el.innerHTML;
+  }
+  copie = false;
+  garder();
+};
+
+const garder = () => {
+  try { localStorage.setItem(CLE, JSON.stringify(modifs)); } catch {}
+  const n = modifs.length;
+  $('voir').hidden = $('copier').hidden = !n;
+  $('voir').textContent = n + (n > 1 ? ' changements' : ' changement');
+  $('aide').classList.toggle('fait', copie);
+  $('aide').textContent = copie ? 'C\'est copié. Colle-le dans notre discussion et envoie : je mets le site à jour.'
+    : n ? 'Quand tu as fini, copie tes changements et colle-les dans notre discussion.'
+    : 'Clique sur un texte pour le changer. Le menu marche pour aller sur les autres pages.';
+};
+
+const STYLE = `
+[data-texte]{cursor:text;user-select:text;-webkit-user-select:text;outline-offset:4px!important}
+[data-texte]:hover{outline:2px dashed currentColor}
+[data-texte][data-change]{outline:2px dotted currentColor}
+[data-texte][data-texte]:focus{outline:3px solid currentColor}
+[data-vide]::before{content:"(texte supprimé)";opacity:.6}
+.scene img,.porte img,dialog .ba b{pointer-events:none}
+.mot a,.fin a,footer a{text-decoration:underline}`;
+
+cadre.addEventListener('load', () => {
+  const doc = cadre.contentDocument;
+  page = cadre.contentWindow.location.pathname.split('/').pop() || 'index.html';
+  unites = [];
+  if (!PAGES[page]) return;
+  doc.head.append(Object.assign(doc.createElement('style'), { textContent: STYLE }));
+
+  /* Un bloc modifiable = le premier élément qui contient directement du texte. Le menu et les boutons restent des boutons. */
+  const chercher = el => {
+    if (el.matches('nav, button, script, svg, dialog')) return;
+    if ([...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) { unites.push({ el, origine: el.innerHTML }); editable(el); }
+    else [...el.children].forEach(chercher);
+  };
+  chercher(doc.body);
+  for (const [s, attr] of [['.v img', 'alt'], ['.ba input', 'aria-label']]) doc.querySelectorAll(s).forEach(el => unites.push({ el, attr, origine: el.getAttribute(attr) }));
+  unites.forEach((u, i) => { u.i = i; u.avant = valeur(u); });
+  unites.forEach(u => { const memes = unites.filter(x => !x.attr === !u.attr && x.avant === u.avant); u.rang = memes.indexOf(u) + 1; u.total = memes.length; });
+
+  /* On remet les changements gardés. Ceux dont l'ancien texte n'existe plus sont déjà en ligne : on les oublie. */
+  modifs = modifs.filter(m => {
+    if (m.page !== page) return true;
+    const meme = u => !u.attr === !m.legende && u.avant === m.avant;
+    const u = unites.find(u => u.i === m.i && meme(u)) || (m.total === 1 && unites.find(u => u.total === 1 && meme(u)));
+    if (!u) return false;
+    m.i = u.i;
+    ecrire(u, m);
+    return true;
+  });
+  garder();
+
+  /* Hors du menu, un lien ne mène plus nulle part : on peut cliquer sur son texte. */
+  doc.querySelectorAll('a[href]').forEach(a => { if (!a.closest('nav')) a.removeAttribute('href'); });
+  doc.querySelector('nav').addEventListener('click', e => {
+    const h = e.target.closest('a')?.getAttribute('href');
+    if (PAGES[h]) { e.preventDefault(); ouvrir(h); }
+  });
+  doc.addEventListener('pointerdown', e => { if (e.target.closest('[data-texte]')) e.stopPropagation(); }, true);
+  doc.addEventListener('input', e => {
+    const u = unites.find(u => u.el === e.target && !u.attr);
+    if (u) { marquer(u); noter(u, texte(u.el)); }
+  });
+
+  /* Légende d'une image agrandie : on retrouve l'image affichée et on change son texte à elle. */
+  const vue = doc.getElementById('vue'), leg = vue && vue.querySelector('p');
+  if (!leg) return;
+  editable(leg);
+  leg.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); });
+  leg.addEventListener('input', () => {
+    const c = vue.querySelector('.ba input'), src = vue.querySelector('img').src;
+    const u = unites.find(u => c ? u.attr === 'aria-label' && u.el.getAttribute('aria-label') === c.getAttribute('aria-label') : u.attr === 'alt' && u.el.src === src);
+    if (!u) return;
+    const t = texte(leg);
+    ecrire(u, { apres: t });
+    if (c) c.setAttribute('aria-label', u.el.getAttribute('aria-label'));
+    noter(u, t);
+  });
+});
+
+/* Ce qui sera collé dans la discussion : page par page, l'ancien texte puis le nouveau. */
+const precision = m => m.legende ? ' (sous l\'image agrandie)' : m.total > 1 ? ` (n° ${m.rang} sur ${m.total} dans la page)` : '';
+const message = () => 'Mes changements pour le site\n' + Object.keys(PAGES).map(p => {
+  const l = modifs.filter(m => m.page === p).sort((a, b) => a.i - b.i);
+  return l.length ? `\nPage ${PAGES[p]}\n` + l.map(m => `\nAvant${precision(m)} : ${m.avant}\nAprès : ${m.apres || '(à supprimer)'}\n`).join('') : '';
+}).join('');
+
+const montrer = (titre, brut) => {
+  $('titre').textContent = titre;
+  $('brut').hidden = !brut;
+  $('brut').value = brut || '';
+  $('lignes').replaceChildren(...(brut ? [] : modifs).map(m => {
+    const li = document.createElement('li'), bloc = document.createElement('div');
+    const mettre = (ou, balise, t) => { const e = document.createElement(balise); e.textContent = t; ou.append(e); return e; };
+    mettre(li, 'small', PAGES[m.page] + precision(m));
+    mettre(bloc, 'del', m.avant);
+    mettre(bloc, 'ins', m.apres || '(texte supprimé)');
+    li.append(bloc);
+    mettre(li, 'button', 'Annuler').onclick = () => {
+      const u = m.page === page && unites.find(u => u.i === m.i);
+      if (u) ecrire(u);
+      modifs = modifs.filter(x => x !== m);
+      copie = false;
+      garder();
+      if (modifs.length) montrer($('voir').textContent); else $('liste').close();
+    };
+    return li;
+  }));
+  if (!$('liste').open) $('liste').showModal();
+};
+$('voir').onclick = () => montrer($('voir').textContent);
+$('fermer').onclick = () => $('liste').close();
+$('copier').onclick = async () => {
+  const t = message();
+  try { await navigator.clipboard.writeText(t); copie = true; garder(); }
+  catch { montrer('Fais Ctrl+C', t); $('brut').focus(); $('brut').select(); }
+};
+
+ouvrir(PAGES[location.hash.slice(1) + '.html'] ? location.hash.slice(1) + '.html' : 'index.html');
+</script>
+</body>
+</html>
